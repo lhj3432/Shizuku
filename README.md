@@ -9,7 +9,7 @@
 
 ## 下载与安装
 
-Release 中的 APK 为自签名（`CN=Shizuku, OU=Custom Build`），**与官方版签名不一致**，安装前需先卸载官方 Shizuku 及其配对的授权应用。
+[Release](https://github.com/lhj3432/Shizuku/releases) 中的 APK 为自签名（`CN=Shizuku, OU=Custom Build`），**与官方版签名不一致**，安装前需先卸载官方 Shizuku 及其配对的授权应用。
 
 - 仅支持 64 位 ARM 设备（arm64-v8a）
 - 启动方式仅保留「无线调试」，需 Android 11 及以上
