@@ -6,8 +6,6 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.topjohnwu.superuser.CallbackList
-import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -27,14 +25,11 @@ import rikka.shizuku.Shizuku
 import java.net.ConnectException
 import javax.net.ssl.SSLProtocolException
 
-private class NotRootedException : Exception()
-
 class StarterActivity : AppBarActivity() {
 
     private val viewModel by viewModels {
         ViewModel(
             this,
-            intent.getBooleanExtra(EXTRA_IS_ROOT, true),
             intent.getStringExtra(EXTRA_HOST),
             intent.getIntExtra(EXTRA_PORT, 0)
         )
@@ -71,9 +66,6 @@ class StarterActivity : AppBarActivity() {
                     is AdbKeyException -> {
                         message = R.string.adb_error_key_store
                     }
-                    is NotRootedException -> {
-                        message = R.string.start_with_root_failed
-                    }
                     is ConnectException -> {
                         message = R.string.cannot_connect_port
                     }
@@ -95,13 +87,12 @@ class StarterActivity : AppBarActivity() {
 
     companion object {
 
-        const val EXTRA_IS_ROOT = "$EXTRA.IS_ROOT"
         const val EXTRA_HOST = "$EXTRA.HOST"
         const val EXTRA_PORT = "$EXTRA.PORT"
     }
 }
 
-private class ViewModel(context: Context, root: Boolean, host: String?, port: Int) : androidx.lifecycle.ViewModel() {
+private class ViewModel(context: Context, host: String?, port: Int) : androidx.lifecycle.ViewModel() {
 
     private val sb = StringBuilder()
     private val _output = MutableLiveData<Resource<StringBuilder>>()
@@ -110,11 +101,7 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
 
     init {
         try {
-            if (root) {
-                startRoot()
-            } else {
-                startAdb(host!!, port)
-            }
+            startAdb(host!!, port)
         } catch (e: Throwable) {
             postResult(e)
         }
@@ -130,37 +117,6 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
             _output.postValue(Resource.success(sb))
         else
             _output.postValue(Resource.error(throwable, sb))
-    }
-
-    private fun startRoot() {
-        sb.append("Starting with root...").append('\n').append('\n')
-        postResult()
-
-        GlobalScope.launch(Dispatchers.IO) {
-            if (!Shell.getShell().isRoot) {
-                Shell.getCachedShell()?.close()
-                sb.append('\n').append("Can't open root shell, try again...").append('\n')
-
-                postResult()
-                if (!Shell.getShell().isRoot) {
-                    sb.append('\n').append("Still not :(").append('\n')
-                    postResult(NotRootedException())
-                    return@launch
-                }
-            }
-
-            Shell.cmd(Starter.internalCommand).to(object : CallbackList<String?>() {
-                override fun onAddElement(s: String?) {
-                    sb.append(s).append('\n')
-                    postResult()
-                }
-            }).submit {
-                if (it.code != 0) {
-                    sb.append('\n').append("Send this to developer may help solve the problem.")
-                    postResult()
-                }
-            }
-        }
     }
 
     private fun startAdb(host: String, port: Int) {

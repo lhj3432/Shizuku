@@ -5,29 +5,10 @@ import androidx.annotation.NonNull;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 
-import moe.shizuku.manager.ShizukuSettings;
-
 public class MultiLocaleEntity extends LinkedHashMap<String, String> {
 
-    public abstract static class LocaleProvider {
-        public abstract Locale get();
-    }
-
-    public static final LocaleProvider DEFAULT_LOCAL_PROVIDER = new LocaleProvider() {
-        @Override
-        public Locale get() {
-            return ShizukuSettings.getLocale();
-        }
-    };
-
-    private static LocaleProvider sLocaleProvider = DEFAULT_LOCAL_PROVIDER;
-
-    public static void setLocaleProvider(@NonNull LocaleProvider localeProvider) {
-        sLocaleProvider = localeProvider;
-    }
-
     public String get() {
-        return get(sLocaleProvider.get());
+        return get(Locale.getDefault());
     }
 
     public String get(@NonNull Locale locale) {

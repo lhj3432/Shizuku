@@ -5,7 +5,6 @@ plugins {
     id('com.android.application')
     id('org.jetbrains.kotlin.android')
     id('dev.rikka.tools.refine')
-    id('dev.rikka.tools.autoresconfig')
     id('dev.rikka.tools.materialthemebuilder')
 }
 
@@ -20,6 +19,11 @@ android {
                 arguments '-DANDROID_STL=none'
             }
         }
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+        // 仅保留简体中文资源（默认英文作为回退）
+        resourceConfigurations += ['zh-rCN']
     }
     buildFeatures {
         buildConfig true
@@ -65,13 +69,6 @@ android {
     }
 }
 
-autoResConfig {
-    generatedClassFullName = "rikka.shizuku.manager.ShizukuLocales"
-    generateRes = false
-    generatedArrayFirstItem = "SYSTEM"
-    generateLocaleConfig = true
-}
-
 materialThemeBuilder {
     themes {
         shizuku {
@@ -105,8 +102,6 @@ def collapseReleaseResourceNames = task('collapseReleaseResourceNames').doLast {
 
 afterEvaluate {
     tasks.getByName('optimizeReleaseResources').finalizedBy(collapseReleaseResourceNames)
-    tasks.getByName('preReleaseBuild').dependsOn(':shell:assembleRelease')
-    tasks.getByName('preDebugBuild').dependsOn(':shell:assembleDebug')
 }
 
 android.applicationVariants.configureEach { variant ->
@@ -146,7 +141,6 @@ dependencies {
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
 
     implementation project(':server')
-    implementation project(':rish')
     implementation project(':starter')
     implementation project(':api')
     implementation project(':provider')
@@ -164,20 +158,16 @@ dependencies {
 
     implementation 'com.google.android.material:material:1.12.0'
 
-    implementation 'com.github.topjohnwu.libsu:core:6.0.0'
-
     implementation 'dev.rikka.rikkax.appcompat:appcompat:1.6.1'
     implementation 'dev.rikka.rikkax.compatibility:compatibility:2.0.0'
     implementation 'dev.rikka.rikkax.core:core-ktx:1.4.1'
     implementation 'dev.rikka.rikkax.material:material:2.7.2'
-    implementation 'dev.rikka.rikkax.material:material-preference:2.0.0'
     implementation 'dev.rikka.rikkax.html:html-ktx:1.1.2'
     implementation 'dev.rikka.rikkax.recyclerview:recyclerview-adapter:1.3.0'
     implementation 'dev.rikka.rikkax.recyclerview:recyclerview-ktx:1.3.2'
     implementation 'dev.rikka.rikkax.insets:insets:1.3.0'
     implementation 'dev.rikka.rikkax.layoutinflater:layoutinflater:1.3.0'
     implementation 'dev.rikka.rikkax.widget:borderview:1.1.0'
-    implementation 'dev.rikka.rikkax.preference:simplemenu-preference:1.0.3'
     implementation 'dev.rikka.rikkax.lifecycle:lifecycle-resource-livedata:1.0.1'
     implementation 'dev.rikka.rikkax.lifecycle:lifecycle-shared-viewmodel:1.0.1'
     implementation 'dev.rikka.rikkax.lifecycle:lifecycle-viewmodel-lazy:2.0.0'

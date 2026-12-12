@@ -1,18 +1,24 @@
 package moe.shizuku.manager.home
 
+import android.content.DialogInterface
+import android.os.Build
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 import moe.shizuku.manager.R
 import moe.shizuku.manager.databinding.HomeItemContainerBinding
 import moe.shizuku.manager.databinding.HomeServerStatusBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import moe.shizuku.manager.model.ServiceStatus
+import moe.shizuku.manager.utils.UserHandleCompat
 import rikka.html.text.HtmlCompat
 import rikka.html.text.toHtml
 import rikka.recyclerview.BaseViewHolder
 import rikka.recyclerview.BaseViewHolder.Creator
+import rikka.core.content.asActivity
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuApiConstants
 import rikka.shizuku.server.ServerConstants
@@ -70,5 +76,45 @@ class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root:
         } else {
             summaryView.visibility = View.VISIBLE
         }
+
+        bindActionButton(context, ok)
+    }
+
+    private fun bindActionButton(context: android.content.Context, running: Boolean) {
+        val button = binding.button1
+        if (running) {
+            button.visibility = View.VISIBLE
+            button.setText(R.string.home_stop_button)
+            button.setOnClickListener {
+                if (!Shizuku.pingBinder()) {
+                    return@setOnClickListener
+                }
+                MaterialAlertDialogBuilder(context)
+                    .setMessage(R.string.dialog_stop_message)
+                    .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
+                        try {
+                            Shizuku.exit()
+                        } catch (e: Throwable) {
+                        }
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+        } else if (canStartFromHome()) {
+            button.visibility = View.VISIBLE
+            button.setText(R.string.home_start_button)
+            button.setOnClickListener { v: View ->
+                // 与「通过无线调试启动」卡片里的启动入口一致
+                AdbDialogFragment().show(v.context.asActivity<FragmentActivity>().supportFragmentManager)
+            }
+        } else {
+            button.visibility = View.GONE
+            button.setOnClickListener(null)
+        }
+    }
+
+    /** 无线调试启动需要 Android 11+，且只有主用户（用户 0）可以发起 */
+    private fun canStartFromHome(): Boolean {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && UserHandleCompat.myUserId() == 0
     }
 }

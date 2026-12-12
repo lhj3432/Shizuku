@@ -5,14 +5,12 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.SharedPreferences;
 import android.os.Build;
-import android.text.TextUtils;
 
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import java.lang.annotation.Retention;
-import java.util.Locale;
 
 import moe.shizuku.manager.utils.EmptySharedPreferencesImpl;
 import moe.shizuku.manager.utils.EnvironmentUtils;
@@ -23,8 +21,6 @@ public class ShizukuSettings {
 
     public static final String NAME = "settings";
     public static final String NIGHT_MODE = "night_mode";
-    public static final String LANGUAGE = "language";
-    public static final String KEEP_START_ON_BOOT = "start_on_boot";
 
     private static SharedPreferences sPreferences;
 
@@ -65,13 +61,11 @@ public class ShizukuSettings {
 
     @IntDef({
             LaunchMethod.UNKNOWN,
-            LaunchMethod.ROOT,
             LaunchMethod.ADB,
     })
     @Retention(SOURCE)
     public @interface LaunchMethod {
         int UNKNOWN = -1;
-        int ROOT = 0;
         int ADB = 1;
     }
 
@@ -84,6 +78,10 @@ public class ShizukuSettings {
         getPreferences().edit().putInt("mode", method).apply();
     }
 
+    public static void setNightMode(@AppCompatDelegate.NightMode int mode) {
+        getPreferences().edit().putInt(NIGHT_MODE, mode).apply();
+    }
+
     @AppCompatDelegate.NightMode
     public static int getNightMode() {
         int defValue = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
@@ -91,13 +89,5 @@ public class ShizukuSettings {
             defValue = AppCompatDelegate.MODE_NIGHT_YES;
         }
         return getPreferences().getInt(NIGHT_MODE, defValue);
-    }
-
-    public static Locale getLocale() {
-        String tag = getPreferences().getString(LANGUAGE, null);
-        if (TextUtils.isEmpty(tag) || "SYSTEM".equals(tag)) {
-            return Locale.getDefault();
-        }
-        return Locale.forLanguageTag(tag);
     }
 }

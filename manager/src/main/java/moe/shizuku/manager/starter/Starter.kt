@@ -7,9 +7,7 @@ object Starter {
 
     private val starterFile = File(application.applicationInfo.nativeLibraryDir, "libshizuku.so")
 
-    val userCommand: String = starterFile.absolutePath
-
-    val adbCommand = "adb shell $userCommand"
+    private val userCommand: String = starterFile.absolutePath
 
     val internalCommand = "$userCommand --apk=${application.applicationInfo.sourceDir}"
 }

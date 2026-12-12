@@ -7,10 +7,10 @@
         <item>@string/follow_system</item>
     </string-array>
 
-    <integer-array name="night_mode_value">
+    <string-array name="night_mode_value">
         <item>1</item>
         <item>2</item>
         <item>-1</item>
-    </integer-array>
+    </string-array>
 
 </resources>

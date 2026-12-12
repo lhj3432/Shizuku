@@ -15,9 +15,10 @@
         android:src="@drawable/ic_server_error_24dp" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/home_icon_padding"
+        android:layout_weight="1"
         android:duplicateParentState="true"
         android:orientation="vertical">
 
@@ -38,5 +39,11 @@
             android:duplicateParentState="true" />
 
     </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@android:id/button1"
+        style="@style/CardButton"
+        android:layout_marginStart="8dp"
+        tools:text="@string/home_stop_button" />
 
 </LinearLayout>

@@ -91,7 +91,6 @@ class AdbDialogFragment : DialogFragment() {
     private fun startAndDismiss(port: Int) {
         val host = "127.0.0.1"
         val intent = Intent(context, StarterActivity::class.java).apply {
-            putExtra(StarterActivity.EXTRA_IS_ROOT, false)
             putExtra(StarterActivity.EXTRA_HOST, host)
             putExtra(StarterActivity.EXTRA_PORT, port)
         }
